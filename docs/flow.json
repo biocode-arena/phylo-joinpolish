@@ -1,0 +1,841 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "JoinPolish",
+  "category": "phylo",
+  "source": {
+    "files": [
+      ".gitignore",
+      "build.sh",
+      "run.sh",
+      "treebuilder.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "tree",
+      "label": "Tree",
+      "format": "Newick with lengths"
+    }
+  ],
+  "stages": [
+    {
+      "id": "encode",
+      "title": "Encode the alignment",
+      "detail": "Read aligned FASTA; encode DNA as 4 states or protein as 20; mark other symbols unknown.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "alignment"
+      ],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            149,
+            149
+          ],
+          "snippet": "std::ifstream in(path);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            194,
+            194
+          ],
+          "snippet": "if (!is_gap_char(c) && is_protein_only_letter(c)) protein = true;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            203,
+            203
+          ],
+          "snippet": "aln.protein = protein;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            208,
+            208
+          ],
+          "snippet": "uint8_t v = protein ? aa_state(seqs[i][k]) : dna_state(seqs[i][k]);"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Estimate pairwise distances",
+      "detail": "Correct mismatches; one unknown weighs 0.16 for DNA, 0.10 for protein; cap distances at 12.",
+      "methods": [
+        "distance_estimation/pairwise_distance/pairwise_sequence_distance"
+      ],
+      "condition": "If 3+ taxa",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            277,
+            277
+          ],
+          "snippet": "const uint8_t* states = aln.states.data();"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            300,
+            300
+          ],
+          "snippet": "const double p = (diff + gap_weight * gap_one) / denom;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            301,
+            301
+          ],
+          "snippet": "d = corrected_distance(p, aln.protein);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            304,
+            304
+          ],
+          "snippet": "dist.set(i, j, static_cast<float>(std::min(12.0, std::max(1.0e-5, d))));"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            393,
+            393
+          ],
+          "snippet": "if (n <= 2) return nodes;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            396,
+            396
+          ],
+          "snippet": "compute_distances(aln, dist, threads);"
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "title": "Build a neighbor-joining tree",
+      "detail": "Join by cached Q scores and half-sum distances; cap rescans at 96 above 2,000 active clusters.",
+      "methods": [
+        "starting_tree/distance_based/neighbor_joining"
+      ],
+      "condition": "If 3+ taxa",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            342,
+            342
+          ],
+          "snippet": "const int rescan_limit = (m > 2000) ? 96 : m;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            354,
+            354
+          ],
+          "snippet": "const double q = (m - 2.0) * dist.get(a, b) - row_sum[a] - row_sum[b];"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            425,
+            425
+          ],
+          "snippet": "const PairChoice pair = choose_neighbor_pair(dist, active, row_sum, q_bound);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            444,
+            444
+          ],
+          "snippet": "const double duk = 0.5 * (dist.get(a, k) + dist.get(b, k) - dab);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            499,
+            499
+          ],
+          "snippet": "add_edge(adj, root, root_a, len_a);"
+        }
+      ]
+    },
+    {
+      "id": "parsimony",
+      "title": "Reduce Fitch parsimony cost",
+      "detail": "Swap nearest neighbors; unknowns add one state. Require (2×taxa−2)×sites ≤ 140 million.",
+      "methods": [],
+      "condition": "If 4+ taxa",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            843,
+            843
+          ],
+          "snippet": "return uint32_t{1} << aln.symbols;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            918,
+            918
+          ],
+          "snippet": "if (aln.n < 4 || static_cast<long long>(adj.size()) * aln.sites > 140000000LL) return;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            920,
+            920
+          ],
+          "snippet": "const int passes = 6;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            947,
+            947
+          ],
+          "snippet": "const int current = local_fitch_cost(a[site], b[site], c[site], d[site]);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            952,
+            952
+          ],
+          "snippet": "if (delta_ac < 0) {"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            967,
+            967
+          ],
+          "snippet": "apply_nni_swap(adj, move.u, move.v, move.x, move.y);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            978,
+            978
+          ],
+          "snippet": "apply_nni_swap(adj, move.u, move.v, move.x, move.y);"
+        }
+      ]
+    },
+    {
+      "id": "frequencies",
+      "title": "Estimate state frequencies",
+      "detail": "For ≥4 taxa and 4×taxa×sites×states ≤ 1.8 billion, normalize counts with 0.5 added per state.",
+      "methods": [
+        "substitution_model/state_frequencies/state_frequency_estimation"
+      ],
+      "condition": "If size permits",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            506,
+            506
+          ],
+          "snippet": "std::vector<double> pi(aln.symbols, 0.5);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            508,
+            508
+          ],
+          "snippet": "if (v < aln.symbols) pi[v] += 1.0;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            511,
+            511
+          ],
+          "snippet": "for (double& x : pi) x /= sum;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1129,
+            1129
+          ],
+          "snippet": "const long long values = static_cast<long long>(4 * aln.n) * aln.sites * aln.symbols;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1130,
+            1130
+          ],
+          "snippet": "if (aln.n < 4 || values > 1800000000LL) return;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1132,
+            1132
+          ],
+          "snippet": "const LikelihoodModel model = estimate_likelihood_model(aln);"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "title": "Estimate DNA exchange rates",
+      "detail": "For eligible DNA, use column state-count products to build GTR; normalize its mean rate to 1.",
+      "methods": [
+        "substitution_model/nucleotide_model/general_time_reversible"
+      ],
+      "condition": "If DNA and eligible",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            566,
+            566
+          ],
+          "snippet": "if (aln.protein) return model;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            577,
+            577
+          ],
+          "snippet": "pairs[a][b] += static_cast<double>(count[a]) * count[b];"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            585,
+            585
+          ],
+          "snippet": "const double r = (pairs[a][b] + 1.0) / (model.pi[a] * model.pi[b]);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            603,
+            603
+          ],
+          "snippet": "q[a][b] /= expected_rate;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            608,
+            608
+          ],
+          "snippet": "model.dna_gtr = true;"
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "title": "Improve local likelihood",
+      "detail": "Score NNI at rate 1 with fixed lengths; gain >1e−7. Up to 2 passes for ≤128 taxa, otherwise 1.",
+      "methods": [
+        "likelihood_evaluation/approximate_evaluation/local_move_scoring"
+      ],
+      "condition": "If eligible",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            993,
+            993
+          ],
+          "snippet": "dna_p = dna_transition_matrix(model, clean_length(len));"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1039,
+            1039
+          ],
+          "snippet": "static_cast<float>(values[s] / vmax);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1133,
+            1133
+          ],
+          "snippet": "const int passes = aln.n <= 128 ? 2 : 1;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1135,
+            1135
+          ],
+          "snippet": "std::vector<float> msg = ml_messages(aln, adj, root, model);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1160,
+            1160
+          ],
+          "snippet": "local_ml_loglike(aln, model, a, c, b, d, center_len) - current;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1161,
+            1161
+          ],
+          "snippet": "if (delta_ac > 1.0e-7) {"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1179,
+            1179
+          ],
+          "snippet": "apply_nni_swap(adj, move.u, move.v, move.x, move.y);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1190,
+            1190
+          ],
+          "snippet": "apply_nni_swap(adj, move.u, move.v, move.x, move.y);"
+        }
+      ]
+    },
+    {
+      "id": "pruning",
+      "title": "Evaluate four-rate likelihood",
+      "detail": "Rebuild the model; prune at 4 equal-weight rates. Require 4–128 taxa and taxa×sites×states ≤4e6.",
+      "methods": [
+        "likelihood_evaluation/exact_evaluation/felsenstein_pruning"
+      ],
+      "condition": "If small input",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1199,
+            1199
+          ],
+          "snippet": "if (aln.n < 4 || aln.n > 128) return;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1200,
+            1200
+          ],
+          "snippet": "if (static_cast<long long>(aln.n) * aln.sites * aln.symbols > 4000000LL) return;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1202,
+            1202
+          ],
+          "snippet": "const LikelihoodModel model = estimate_likelihood_model(aln);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1203,
+            1203
+          ],
+          "snippet": "double current = model_log_likelihood(aln, adj, root, model);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            654,
+            654
+          ],
+          "snippet": "0.033387753, 0.251915917, 0.820268481, 2.894427849};"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            697,
+            697
+          ],
+          "snippet": "o[s] *= p[s * 4 + 0] * c[0] + p[s * 4 + 1] * c[1] +"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            721,
+            721
+          ],
+          "snippet": "site_like[site] += 0.25 * like;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            726,
+            726
+          ],
+          "snippet": "for (double like : site_like) log_l += std::log(std::max(like, 1.0e-300));"
+        }
+      ]
+    },
+    {
+      "id": "branches",
+      "title": "Optimize initial lengths",
+      "detail": "Test 4 length multipliers and 5 fixed lengths per edge; keep the best whole-tree likelihood.",
+      "methods": [],
+      "condition": "If small input",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            777,
+            777
+          ],
+          "snippet": "static constexpr double factors[] = {0.30, 0.55, 1.80, 3.20};"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            778,
+            778
+          ],
+          "snippet": "static constexpr double fixed[] = {0.005, 0.02, 0.08, 0.25, 0.80};"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            795,
+            795
+          ],
+          "snippet": "set_edge_length(adj, a, b, original * factor);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            796,
+            796
+          ],
+          "snippet": "const double l = model_log_likelihood(aln, adj, root, model);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            811,
+            811
+          ],
+          "snippet": "set_edge_length(adj, a, b, best_len);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1204,
+            1204
+          ],
+          "snippet": "current = optimize_branch_lengths(aln, adj, root, model, current);"
+        }
+      ]
+    },
+    {
+      "id": "nni",
+      "title": "Improve whole-tree topology",
+      "detail": "Test both nearest-neighbor swaps per edge; accept the best whole-tree likelihood gain above 1e−6.",
+      "methods": [
+        "topology_search/local_rearrangement/nni_hill_climbing"
+      ],
+      "condition": "If small input",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1205,
+            1205
+          ],
+          "snippet": "const int passes = aln.protein ? 2 : 6;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1208,
+            1208
+          ],
+          "snippet": "double best = current + 1.0e-6;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1225,
+            1225
+          ],
+          "snippet": "Adjacency cand = nni_swap(adj, u, v, nu[0], nv[0]);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1226,
+            1226
+          ],
+          "snippet": "double l = model_log_likelihood(aln, cand, root, model);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1232,
+            1232
+          ],
+          "snippet": "cand = nni_swap(adj, u, v, nu[0], nv[1]);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1233,
+            1233
+          ],
+          "snippet": "l = model_log_likelihood(aln, cand, root, model);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1241,
+            1241
+          ],
+          "snippet": "if (best_adj.empty()) break;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1242,
+            1242
+          ],
+          "snippet": "adj = std::move(best_adj);"
+        }
+      ]
+    },
+    {
+      "id": "refit",
+      "title": "Refit accepted branches",
+      "detail": "Repeat the length grid sweep after each accepted swap; retain each edge length unless it improves.",
+      "methods": [],
+      "condition": "If a small-input swap improves",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            787,
+            787
+          ],
+          "snippet": "for (const auto& edge : edges) {"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            791,
+            791
+          ],
+          "snippet": "double best_len = original;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            792,
+            792
+          ],
+          "snippet": "double best = current;"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            794,
+            794
+          ],
+          "snippet": "for (double factor : factors) {"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            802,
+            802
+          ],
+          "snippet": "for (double len : fixed) {"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            811,
+            811
+          ],
+          "snippet": "set_edge_length(adj, a, b, best_len);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1243,
+            1243
+          ],
+          "snippet": "current = optimize_branch_lengths(aln, adj, root, model, best);"
+        }
+      ]
+    },
+    {
+      "id": "finalize",
+      "title": "Finalize branch lengths",
+      "detail": "Clamp lengths to 1e−6–10; emit Newick with 8 decimals. For two taxa, set both lengths to 0.1.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            385,
+            385
+          ],
+          "snippet": "return std::max(kMinBranch, std::min(10.0, x));"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            478,
+            478
+          ],
+          "snippet": "ss << std::fixed << std::setprecision(8) << clean_length(x);"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1272,
+            1272
+          ],
+          "snippet": "out << quote_newick_label(aln.names[0]) << \";\\n\";"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1274,
+            1274
+          ],
+          "snippet": "out << \"(\" << quote_newick_label(aln.names[0]) << \":\" << format_len(0.1)"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1278,
+            1278
+          ],
+          "snippet": "out << render_adjacency_subtree(root, -1, adj, aln.names) << \";\\n\";"
+        },
+        {
+          "file": "treebuilder.cpp",
+          "lines": [
+            1307,
+            1307
+          ],
+          "snippet": "write_tree(aln, adj, root, opt.out_path);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "encode"
+    ],
+    [
+      "distance"
+    ],
+    [
+      "join"
+    ],
+    [
+      "parsimony"
+    ],
+    [
+      "frequencies"
+    ],
+    [
+      "model"
+    ],
+    [
+      "local"
+    ],
+    [
+      "pruning"
+    ],
+    [
+      "branches"
+    ],
+    [
+      "nni"
+    ],
+    [
+      "refit"
+    ],
+    [
+      "finalize"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 3,
+      "last_row": 3,
+      "label": "Up to 6 passes; stop if no move"
+    },
+    {
+      "first_row": 9,
+      "last_row": 10,
+      "label": "Up to 6 DNA or 2 protein passes"
+    }
+  ],
+  "bypass": []
+}

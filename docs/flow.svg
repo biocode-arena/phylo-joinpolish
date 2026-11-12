@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1578" viewBox="0 0 480 1578" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How JoinPolish works</title>
+<desc id="figure-description">JoinPolish, phylo: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1577" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">JoinPolish</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">phylo · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="450" width="464" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<rect x="8" y="1160" width="464" height="238" fill="#edf2f3" rx="6" data-loop="1"/>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,430 V478" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,567 V599" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,688 V712" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,801 V825" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,914 V938" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1027 V1051" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1140 V1188" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1277 V1301" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1390 V1422" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1490 V1514" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="alignment"/>
+<rect x="34" y="456" width="177.202" height="16" fill="#edf2f3"/>
+<path d="M27,461 A6,6 0 1,0 28,466 M27,461 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="467.96" font-size="11" fill="#56657a">Up to 6 passes; stop if no move</text>
+<rect x="34" y="1166" width="180.405" height="16" fill="#edf2f3"/>
+<path d="M27,1171 A6,6 0 1,0 28,1176 M27,1171 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="1177.96" font-size="11" fill="#56657a">Up to 6 DNA or 2 protein passes</text>
+<g data-stage="encode">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Encode the alignment</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Read aligned FASTA; encode DNA as 4 states or protein as 20; mark</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">other symbols unknown.</text>
+</g>
+<g data-stage="distance">
+<rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Distance estimation · If 3+ taxa</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Estimate pairwise distances</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Correct mismatches; one unknown weighs 0.16 for DNA, 0.10 for</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">protein; cap distances at 12.</text>
+</g>
+<g data-stage="join">
+<rect x="16" y="341" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="360.96" font-size="11" fill="#56657a" font-weight="600">Starting tree · If 3+ taxa</text>
+<text x="28" y="383.04" font-size="14" fill="#202c3a" font-weight="600">Build a neighbor-joining tree</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">Join by cached Q scores and half-sum distances; cap rescans at 96</text>
+<text x="28" y="418.32" font-size="12" fill="#56657a">above 2,000 active clusters.</text>
+</g>
+<g data-stage="parsimony">
+<rect x="16" y="478" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="497.96" font-size="11" fill="#56657a" font-weight="600">If 4+ taxa</text>
+<text x="28" y="520.04" font-size="14" fill="#202c3a" font-weight="600">Reduce Fitch parsimony cost</text>
+<text x="28" y="540.32" font-size="12" fill="#56657a">Swap nearest neighbors; unknowns add one state. Require</text>
+<text x="28" y="555.32" font-size="12" fill="#56657a">(2×taxa−2)×sites ≤ 140 million.</text>
+</g>
+<g data-stage="frequencies">
+<rect x="16" y="599" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="618.96" font-size="11" fill="#56657a" font-weight="600">Substitution model · If size permits</text>
+<text x="28" y="641.04" font-size="14" fill="#202c3a" font-weight="600">Estimate state frequencies</text>
+<text x="28" y="661.32" font-size="12" fill="#56657a">For ≥4 taxa and 4×taxa×sites×states ≤ 1.8 billion, normalize counts</text>
+<text x="28" y="676.32" font-size="12" fill="#56657a">with 0.5 added per state.</text>
+</g>
+<g data-stage="model">
+<rect x="16" y="712" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="731.96" font-size="11" fill="#56657a" font-weight="600">Substitution model · If DNA and eligible</text>
+<text x="28" y="754.04" font-size="14" fill="#202c3a" font-weight="600">Estimate DNA exchange rates</text>
+<text x="28" y="774.32" font-size="12" fill="#56657a">For eligible DNA, use column state-count products to build GTR;</text>
+<text x="28" y="789.32" font-size="12" fill="#56657a">normalize its mean rate to 1.</text>
+</g>
+<g data-stage="local">
+<rect x="16" y="825" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="844.96" font-size="11" fill="#56657a" font-weight="600">Likelihood evaluation · If eligible</text>
+<text x="28" y="867.04" font-size="14" fill="#202c3a" font-weight="600">Improve local likelihood</text>
+<text x="28" y="887.32" font-size="12" fill="#56657a">Score NNI at rate 1 with fixed lengths; gain &gt;1e−7. Up to 2 passes for</text>
+<text x="28" y="902.32" font-size="12" fill="#56657a">≤128 taxa, otherwise 1.</text>
+</g>
+<g data-stage="pruning">
+<rect x="16" y="938" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="957.96" font-size="11" fill="#56657a" font-weight="600">Likelihood evaluation · If small input</text>
+<text x="28" y="980.04" font-size="14" fill="#202c3a" font-weight="600">Evaluate four-rate likelihood</text>
+<text x="28" y="1000.32" font-size="12" fill="#56657a">Rebuild the model; prune at 4 equal-weight rates. Require 4–128 taxa</text>
+<text x="28" y="1015.32" font-size="12" fill="#56657a">and taxa×sites×states ≤4e6.</text>
+</g>
+<g data-stage="branches">
+<rect x="16" y="1051" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1070.96" font-size="11" fill="#56657a" font-weight="600">If small input</text>
+<text x="28" y="1093.04" font-size="14" fill="#202c3a" font-weight="600">Optimize initial lengths</text>
+<text x="28" y="1113.32" font-size="12" fill="#56657a">Test 4 length multipliers and 5 fixed lengths per edge; keep the best</text>
+<text x="28" y="1128.32" font-size="12" fill="#56657a">whole-tree likelihood.</text>
+</g>
+<g data-stage="nni">
+<rect x="16" y="1188" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1207.96" font-size="11" fill="#56657a" font-weight="600">Topology search · If small input</text>
+<text x="28" y="1230.04" font-size="14" fill="#202c3a" font-weight="600">Improve whole-tree topology</text>
+<text x="28" y="1250.32" font-size="12" fill="#56657a">Test both nearest-neighbor swaps per edge; accept the best</text>
+<text x="28" y="1265.32" font-size="12" fill="#56657a">whole-tree likelihood gain above 1e−6.</text>
+</g>
+<g data-stage="refit">
+<rect x="16" y="1301" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1320.96" font-size="11" fill="#56657a" font-weight="600">If a small-input swap improves</text>
+<text x="28" y="1343.04" font-size="14" fill="#202c3a" font-weight="600">Refit accepted branches</text>
+<text x="28" y="1363.32" font-size="12" fill="#56657a">Repeat the length grid sweep after each accepted swap; retain each</text>
+<text x="28" y="1378.32" font-size="12" fill="#56657a">edge length unless it improves.</text>
+</g>
+<g data-stage="finalize">
+<rect x="16" y="1422" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1443.04" font-size="14" fill="#202c3a" font-weight="600">Finalize branch lengths</text>
+<text x="28" y="1463.32" font-size="12" fill="#56657a">Clamp lengths to 1e−6–10; emit Newick with 8 decimals. For two</text>
+<text x="28" y="1478.32" font-size="12" fill="#56657a">taxa, set both lengths to 0.1.</text>
+</g>
+<g data-input="alignment">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Alignment</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1514" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1534.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Tree</text>
+<text x="240" y="1551.96" font-size="11" fill="#56657a" text-anchor="middle">Newick with lengths</text>
+</g>
+</svg>

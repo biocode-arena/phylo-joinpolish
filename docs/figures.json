@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Encode the alignment",
+    "Estimate pairwise distances",
+    "Build a neighbor-joining tree",
+    "Reduce Fitch parsimony cost",
+    "Estimate state frequencies",
+    "Estimate DNA exchange rates",
+    "Improve local likelihood",
+    "Evaluate four-rate likelihood",
+    "Optimize initial lengths",
+    "Improve whole-tree topology",
+    "Refit accepted branches",
+    "Finalize branch lengths"
+  ],
+  "tool": "JoinPolish",
+  "category": "phylo",
+  "ontology_task": "phylo",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 27,
+  "tool_method_count": 7,
+  "ontology_outside_count": 0,
+  "ontology_alt": "JoinPolish ranks 12 of 24 in phylo (Combined 74.4, SOTA baseline 82.4). It uses 7 ontology methods; 0 are outside the reference library."
+}
