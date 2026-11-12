@@ -22,9 +22,11 @@ Rank 12 of 24 in the phylo Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How JoinPolish works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-It computes corrected mismatch distances with a contribution from sites having a gap in one sequence, then builds a tree by neighbor joining with cached row bounds and a size-dependent rescan limit.
-Subject to input-size limits, nearest-neighbor interchange passes use parsimony and likelihood criteria to refine the topology.
-A further likelihood search with branch-length optimization runs on eligible small alignments, and the tree is written in Newick format.
+- Compute corrected mismatch distances with contributions from sites having a gap in one sequence
+- Build neighbor joining with cached row bounds and a size-dependent rescan limit
+- Refine topology with parsimony and likelihood nearest-neighbor interchanges, subject to input-size limits
+- Run further likelihood search with branch-length optimization on eligible small alignments
+- Output Newick
 
 ## Design compared with established tools
 
